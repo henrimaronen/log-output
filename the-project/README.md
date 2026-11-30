@@ -112,3 +112,33 @@ Delete resources from default namespace
 Verify that default namespace is empty
 
 - `kubectl get pvc -n default` 
+
+## Exercise 2.8
+
+Builds the todo-backend image.
+
+- `docker build -t henronen/todo-backend:1.3 the-project/services/todo-backend`
+
+Applies the Postgres StatefulSet, the ConfigMap, the Secret and the app manifests.
+
+- `kubectl apply -f manifests/ -f services/todo-app/manifests/ -f services/todo-backend/manifests/`
+
+Waits until the new todo-backend pod is ready.
+
+- `kubectl rollout status deploy/todo-backend -n project`
+
+Shows the status of the Postgres StatefulSet, the pods and the volume claims.
+
+- `kubectl get statefulset,pod,pvc -n project`
+
+Shows the logs.
+
+- `kubectl logs -n project deploy/todo-backend -c todo-backend`
+
+Shows the todos that are stored in the Postgres database.
+
+- `kubectl exec -n project postgres-0 -- psql -U todo -d todo -c 'SELECT * FROM todos;'`
+
+Reads the todos through the Ingress and formats the JSON.
+
+- `curl -s http://localhost:8081/todos | jq .`
