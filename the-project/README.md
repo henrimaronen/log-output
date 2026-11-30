@@ -142,3 +142,15 @@ Shows the todos that are stored in the Postgres database.
 Reads the todos through the Ingress and formats the JSON.
 
 - `curl -s http://localhost:8081/todos | jq .`
+
+## Exercise 2.9
+
+Introduce CronJob
+
+Shows cron jobs, jobs, and pods of the-project
+
+- `kubectl get cronjob,jobs,pods -n project`
+
+View todos by using curl combined with watch.
+
+- `watch -n 10 'curl -s http://localhost:8081/todos | jq'`

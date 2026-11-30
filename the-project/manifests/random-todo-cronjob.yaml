@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: random-todo
+  namespace: project
+spec:
+  schedule: "0 * * * *" # Every hour.
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3 # Keep the 3 most recent successful Jobs (and their Pods) for log inspection.
+  failedJobsHistoryLimit: 3 # Keep the 3 most recent failed Jobs (and their Pods) for debugging.
+  jobTemplate:
+    spec:
+      backoffLimit: 2 # Retry a failed run at most 2 times before the Job is marked as failed.
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: random-todo
+              image: curlimages/curl:8.11.1
+              imagePullPolicy: IfNotPresent
+              # The script comes from the random-todo-script ConfigMap.
+              # Source: the-project/scripts/random-todo.sh
+              command: ["/bin/sh", "/scripts/random-todo.sh"]
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: random-todo-script
