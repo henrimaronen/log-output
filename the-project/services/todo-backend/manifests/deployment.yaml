@@ -13,12 +13,40 @@ spec:
       labels:
         app: todo-backend
     spec:
+      initContainers:
+        - name: migrate
+          image: henronen/todo-backend:1.3
+          imagePullPolicy: IfNotPresent
+          command: ["npm", "run", "migrate", "--", "up"]
+          envFrom:
+            - configMapRef:
+                name: postgres-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
       containers:
         - name: todo-backend
-          image: henronen/todo-backend:1.1
+          image: henronen/todo-backend:1.3
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
                 name: todo-backend-config
+            - configMapRef:
+                name: postgres-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
           ports:
             - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 5
+            failureThreshold: 2
