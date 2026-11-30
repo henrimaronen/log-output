@@ -28,4 +28,4 @@
 - [2.5](https://github.com/henrimaronen/log-output/tree/2.5/log-output)
 - [2.6](https://github.com/henrimaronen/log-output/tree/2.6/the-project)
 - [2.7](https://github.com/henrimaronen/log-output/tree/2.7/ping-pong)
-- [2.8](https://github.com/henrimaronen/log-output/tree/2.7/the-project)
+- [2.8](https://github.com/henrimaronen/log-output/tree/2.8/the-project)
