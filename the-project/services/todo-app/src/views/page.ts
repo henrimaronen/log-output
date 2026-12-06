@@ -46,7 +46,7 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
     <h1>The Project</h1>
       <img src="/image" alt="Random picture" width="600" style="max-width: 600px; max-height: 600px;" />
       <form action="${TODOS_FORM_ACTION}" method="post" style="width: 100%; display: flex; gap: 10px;">
-        <input name="title" placeholder="Enter a new todo (max 140 characters)" type="text" />
+        <input name="title" placeholder="Enter a new todo (max 140 characters)" type="text" maxlength="140" />
         <button type="submit">Send</button>
       </form>
     </div>
