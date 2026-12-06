@@ -15,7 +15,7 @@ spec:
     spec:
       initContainers:
         - name: migrate
-          image: henronen/todo-backend:1.4
+          image: henronen/todo-backend:1.5
           imagePullPolicy: IfNotPresent
           command: ["npm", "run", "migrate", "--", "up"]
           envFrom:
@@ -29,7 +29,7 @@ spec:
                   key: POSTGRES_PASSWORD
       containers:
         - name: todo-backend
-          image: henronen/todo-backend:1.4
+          image: henronen/todo-backend:1.5
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
