@@ -4,3 +4,4 @@ node_modules/
 .env
 files/
 notes.md
+./notes
