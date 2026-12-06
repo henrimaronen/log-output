@@ -154,3 +154,13 @@ Shows cron jobs, jobs, and pods of the-project
 View todos by using curl combined with watch.
 
 - `watch -n 10 'curl -s http://localhost:8081/todos | jq'`
+
+## Exercise 2.10
+
+Shows which cluster kubectl sends commands to.
+
+- `kubectl config current-context`
+
+Opens Grafana on localhost:3001, where you can read the todo-backend request logs from Loki.
+
+- `kubectl -n monitoring port-forward svc/grafana 3001:80`
