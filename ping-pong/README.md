@@ -18,3 +18,10 @@ Connect local port 2345 to the ping-pong service.
 
 Show the current pong count through the port-forward.
 - `curl http://localhost:2345/pings`
+
+## 3.1
+
+Build the docker image for both platforms.
+
+- `docker buildx build --platform linux/amd64,linux/arm64 \
+  -t henronen/ping-pong:1.4 --push .`
