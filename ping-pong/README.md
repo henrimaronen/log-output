@@ -23,5 +23,7 @@ Show the current pong count through the port-forward.
 
 Build the docker image for both platforms.
 
-- `docker buildx build --platform linux/amd64,linux/arm64 \
-  -t henronen/ping-pong:1.4 --push .`
+- `docker buildx build --platform linux/amd64,linux/arm64 -t henronen/ping-pong:1.4 --push .`
+
+Command to see the external IP of the load balancer.
+- `kubectl get svc ping-pong-svc -n exercises --watch`
