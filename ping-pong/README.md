@@ -25,5 +25,5 @@ Build the docker image for both platforms.
 
 - `docker buildx build --platform linux/amd64,linux/arm64 -t henronen/ping-pong:1.4 --push .`
 
-Command to see the external IP of the load balancer.
+View the external IP of the load balancer service.
 - `kubectl get svc ping-pong-svc -n exercises --watch`
