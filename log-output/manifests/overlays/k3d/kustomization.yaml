@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - persistentvolume.yaml
+  - persistentvolumeclaim.yaml
+patches:
+  - target:
+      kind: Ingress
+      name: log-output-ingress
+    patch: |-
+      - op: add
+        path: /spec/ingressClassName
+        value: traefik
+      - op: add
+        path: /spec/rules/0/host
+        value: log-output.localhost
+  - target:
+      kind: Deployment
+      name: log-output
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/volumes/0
+        value:
+          name: shared-logs
+          persistentVolumeClaim:
+            claimName: log-output-claim

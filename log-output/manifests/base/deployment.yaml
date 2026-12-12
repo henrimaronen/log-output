@@ -15,8 +15,7 @@ spec:
     spec:
       volumes:
         - name: shared-logs
-          persistentVolumeClaim:
-            claimName: log-output-claim
+          emptyDir: {}
         - name: config
           configMap:
             name: log-output-config
@@ -26,13 +25,13 @@ spec:
 
       containers:
         - name: log-writer
-          image: henronen/log-output:2.7
+          image: henronen/log-output:2.8
           args: ["dist/writer.js"]
           volumeMounts:
             - name: shared-logs
               mountPath: /usr/src/app/files
         - name: log-reader
-          image: henronen/log-output:2.7
+          image: henronen/log-output:2.8
           args: ["dist/reader.js"]
           env:
             - name: PORT

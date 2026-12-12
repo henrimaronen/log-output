@@ -89,3 +89,36 @@ Pod container:8888 (log-output)
 Create a new namespace
 
 - `kubectl create ns exercises`
+
+## 3.2
+
+| Path | Service |
+|---|---|
+| `/pingpong` | `ping-pong-svc` |
+| `/` | `log-output-svc` |
+
+
+Build and push both images for both platforms
+
+- `docker buildx build --platform linux/amd64,linux/arm64 -t henronen/ping-pong:1.5 --push ping-pong`
+- `docker buildx build --platform linux/amd64,linux/arm64 -t henronen/log-output:2.8 --push log-output`
+
+Deploy ping-pong application to GKE
+
+- `make -C ping-pong apply-gke`
+- `kubectl rollout status deploy/ping-pong -n exercises`
+
+Deploy log-output and the Ingress
+
+- `make -C log-output apply-gke`
+- `kubectl rollout status deploy/log-output -n exercises`
+
+Show the ingress and IP address
+
+- `kubectl get ing -n exercises --watch`
+- `kubectl describe ing log-output-ingress -n exercises`
+
+Test both apps
+
+- `curl http://<ADDRESS>/`
+- `curl http://<ADDRESS>/pingpong`

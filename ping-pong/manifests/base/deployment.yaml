@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: henronen/ping-pong:1.4
+          image: henronen/ping-pong:1.5
           imagePullPolicy: IfNotPresent
           env:
             - name: PGHOST
@@ -33,3 +33,8 @@ spec:
               value: "8889"
           ports:
             - containerPort: 8889
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8889
+            periodSeconds: 5

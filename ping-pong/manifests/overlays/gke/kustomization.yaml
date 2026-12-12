@@ -7,9 +7,7 @@ patches:
       kind: Service
       name: ping-pong-svc
     patch: |-
-      - op: replace
-        path: /spec/type
-        value: LoadBalancer
-      - op: replace
-        path: /spec/ports/0/port
-        value: 80
+      - op: add
+        path: /metadata/annotations
+        value:
+          cloud.google.com/neg: '{"ingress": true}'
