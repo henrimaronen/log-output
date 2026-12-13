@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: henronen/ping-pong:1.5
+          image: henronen/ping-pong:1.6
           imagePullPolicy: IfNotPresent
           env:
             - name: PGHOST
