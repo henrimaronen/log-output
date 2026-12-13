@@ -19,7 +19,7 @@ app.get("/healthz", (_req, res): void => {
   res.sendStatus(200);
 });
 
-app.get("/pingpong", async (_req, res): Promise<void> => {
+app.get(["/", "/pingpong"], async (_req, res): Promise<void> => {
   const { rows } = await pool.query<{ previous: number }>(
     "UPDATE pongs SET count = count + 1 WHERE id = 1 RETURNING count - 1 AS previous",
   );
