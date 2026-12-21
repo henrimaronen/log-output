@@ -164,3 +164,32 @@ Shows which cluster kubectl sends commands to.
 Opens Grafana on localhost:3001, where you can read the todo-backend request logs from Loki.
 
 - `kubectl -n monitoring port-forward svc/grafana 3001:80`
+
+## Exercise 3.5
+
+Build and push both images for both platforms. GKE nodes use amd64.
+
+- `docker buildx build --platform linux/amd64,linux/arm64 -t henronen/the-project:1.11 --push services/todo-app`
+- `docker buildx build --platform linux/amd64,linux/arm64 -t henronen/todo-backend:1.6 --push services/todo-backend`
+
+Select the GKE cluster and create the namespace.
+
+- `gcloud container clusters get-credentials dwk-cluster --zone europe-north1-b`
+- `kubectl create ns project`
+
+Deploy to GKE.
+
+- `make apply-gke`
+- `kubectl rollout status deploy/the-project -n project`
+- `kubectl rollout status deploy/todo-backend -n project`
+
+Show the external IP address of the Gateway.
+
+- `kubectl get gateway my-gateway -n project --watch`
+
+Test the app.
+
+- `curl http://<ADDRESS>/health`
+- `curl -s http://<ADDRESS>/todos | jq .`
+- `curl -i -X POST http://<ADDRESS>/todos -d "title=From GKE"`
+
