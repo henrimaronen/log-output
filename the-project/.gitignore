@@ -1,1 +1,1 @@
-manifests/postgres-secret.yaml
+manifests/base/postgres-secret.yaml
