@@ -1,0 +1,114 @@
+name: Deploy the-project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "the-project/**"
+      - "!the-project/**/*.md"
+      - ".github/workflows/deploy-the-project.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-the-project
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: flowing-sign-517218-v2
+  SERVICE_ACCOUNT: github-actions-sa@flowing-sign-517218-v2.iam.gserviceaccount.com
+  GKE_CLUSTER: dwk-cluster
+  GKE_LOCATION: europe-north1-b
+  NAMESPACE: project
+  REGISTRY: europe-north1-docker.pkg.dev
+  IMAGE_PREFIX: europe-north1-docker.pkg.dev/flowing-sign-517218-v2/dwk
+
+jobs:
+  build:
+    name: Build ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    environment: GKE_PROJECT
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        include:
+          - image: the-project
+            context: the-project/services/todo-app
+          - image: todo-backend
+            context: the-project/services/todo-backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+          token_format: access_token # Docker login needs this token
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+
+  deploy:
+    name: Deploy to GKE
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          location: ${{ env.GKE_LOCATION }}
+
+      - name: Create the Postgres secret manifest
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          : "${POSTGRES_PASSWORD:?Set the POSTGRES_PASSWORD repository secret}"
+          kubectl create secret generic postgres-secret \
+            --namespace "$NAMESPACE" \
+            --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+            --dry-run=client -o yaml > the-project/manifests/base/postgres-secret.yaml
+
+      - name: Set the image tags
+        working-directory: the-project/manifests/overlays/gke
+        run: |
+          kustomize edit set image \
+            "henronen/the-project=$IMAGE_PREFIX/the-project:$GITHUB_SHA" \
+            "henronen/todo-backend=$IMAGE_PREFIX/todo-backend:$GITHUB_SHA"
+
+      - name: Apply the manifests
+        run: kubectl apply -k the-project/manifests/overlays/gke
+
+      - name: Wait for the rollout
+        run: |
+          kubectl rollout status deployment/the-project -n "$NAMESPACE" --timeout=5m
+          kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=5m
