@@ -73,6 +73,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      NAMESPACE: ${{ github.ref_name == 'main' && 'project' || format('project-{0}', github.ref_name) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -86,22 +88,6 @@ jobs:
         with:
           cluster_name: ${{ env.GKE_CLUSTER }}
           location: ${{ env.GKE_LOCATION }}
-
-      # main uses the "project" namespace. Each other branch gets its own "project-<branch>" namespace.
-      - name: Select the namespace
-        run: |
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            namespace=project
-          else
-            slug=$(printf '%s' "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | cut -c1-40 | sed 's/^-*//; s/-*$//')
-            # A changed name gets a hash, so that "feat/a" and "feat-a" do not share a namespace.
-            if [ "$slug" != "$GITHUB_REF_NAME" ]; then
-              slug="${slug:+$slug-}$(printf '%s' "$GITHUB_REF_NAME" | sha256sum | cut -c1-7)"
-            fi
-            namespace="project-$slug"
-          fi
-          echo "NAMESPACE=$namespace" >> "$GITHUB_ENV"
-          echo "Namespace: \`$namespace\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Create the namespace if it does not exist
         run: |

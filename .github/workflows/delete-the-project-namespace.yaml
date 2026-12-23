@@ -1,0 +1,37 @@
+name: Delete the-project namespace
+
+on: delete
+
+env:
+  PROJECT_ID: flowing-sign-517218-v2
+  SERVICE_ACCOUNT: github-actions-sa@flowing-sign-517218-v2.iam.gserviceaccount.com
+  GKE_CLUSTER: dwk-cluster
+  GKE_LOCATION: europe-north1-b
+
+jobs:
+  delete:
+    name: Delete the namespace
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main' && !contains(github.event.ref, '/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-the-project-refs/heads/${{ github.event.ref }}
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          location: ${{ env.GKE_LOCATION }}
+
+      - name: Delete the namespace
+        env:
+          NAMESPACE: project-${{ github.event.ref }}
+        run: kubectl delete namespace "$NAMESPACE" --ignore-not-found --timeout=10m
