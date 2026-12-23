@@ -193,3 +193,6 @@ Test the app.
 - `curl -s http://<ADDRESS>/todos | jq .`
 - `curl -i -X POST http://<ADDRESS>/todos -d "title=From GKE"`
 
+## 3.7
+
+- `main` deploys to `project`. Other branches deploy to `project-<branch>`.
