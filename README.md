@@ -40,3 +40,4 @@
 - [3.4](https://github.com/henrimaronen/log-output/tree/3.4/.)
 - [3.5](https://github.com/henrimaronen/log-output/tree/3.5/the-project)
 - [3.6](https://github.com/henrimaronen/log-output/tree/3.6/the-project)
+- [3.7](https://github.com/henrimaronen/log-output/tree/3.7/the-project)
