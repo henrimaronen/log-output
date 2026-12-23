@@ -2,7 +2,7 @@ name: Deploy the-project
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "the-project/**"
       - "!the-project/**/*.md"
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-the-project
+  group: deploy-the-project-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -18,7 +18,6 @@ env:
   SERVICE_ACCOUNT: github-actions-sa@flowing-sign-517218-v2.iam.gserviceaccount.com
   GKE_CLUSTER: dwk-cluster
   GKE_LOCATION: europe-north1-b
-  NAMESPACE: project
   REGISTRY: europe-north1-docker.pkg.dev
   IMAGE_PREFIX: europe-north1-docker.pkg.dev/flowing-sign-517218-v2/dwk
 
@@ -88,6 +87,28 @@ jobs:
           cluster_name: ${{ env.GKE_CLUSTER }}
           location: ${{ env.GKE_LOCATION }}
 
+      # main uses the "project" namespace. Each other branch gets its own "project-<branch>" namespace.
+      - name: Select the namespace
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            namespace=project
+          else
+            slug=$(printf '%s' "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | cut -c1-40 | sed 's/^-*//; s/-*$//')
+            # A changed name gets a hash, so that "feat/a" and "feat-a" do not share a namespace.
+            if [ "$slug" != "$GITHUB_REF_NAME" ]; then
+              slug="${slug:+$slug-}$(printf '%s' "$GITHUB_REF_NAME" | sha256sum | cut -c1-7)"
+            fi
+            namespace="project-$slug"
+          fi
+          echo "NAMESPACE=$namespace" >> "$GITHUB_ENV"
+          echo "Namespace: \`$namespace\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the namespace if it does not exist
+        run: |
+          if [ -z "$(kubectl get namespace "$NAMESPACE" --ignore-not-found -o name)" ]; then
+            kubectl create namespace "$NAMESPACE"
+          fi
+
       - name: Create the Postgres secret manifest
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
@@ -98,9 +119,10 @@ jobs:
             --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
             --dry-run=client -o yaml > the-project/manifests/base/postgres-secret.yaml
 
-      - name: Set the image tags
+      - name: Set the namespace and the image tags
         working-directory: the-project/manifests/overlays/gke
         run: |
+          kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image \
             "henronen/the-project=$IMAGE_PREFIX/the-project:$GITHUB_SHA" \
             "henronen/todo-backend=$IMAGE_PREFIX/todo-backend:$GITHUB_SHA"
