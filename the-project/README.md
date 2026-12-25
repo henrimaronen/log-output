@@ -111,7 +111,7 @@ Delete resources from default namespace
 
 Verify that default namespace is empty
 
-- `kubectl get pvc -n default` 
+- `kubectl get pvc -n default`
 
 ## Exercise 2.8
 
@@ -196,3 +196,20 @@ Test the app.
 ## 3.7
 
 - `main` deploys to `project`. Other branches deploy to `project-<branch>`.
+
+## 3.9
+
+|                             | DBaaS (Cloud SQL)                                               | PVC on GKE                                |
+| --------------------------- | --------------------------------------------------------------- | ----------------------------------------- |
+| **Pro - Setup**             | No StatefulSet or PVC to manage.                                | Already running on this setup.            |
+| **Pro - Cost**              | No setup fee. Can be stopped when not in use.                   | 0.11 $ / month                            |
+| **Pro - Maintenance**       | Google manages updates.                                         | Full control of the version and settings. |
+| **Pro - Backup & Recovery** | Daily backups and logs are built in. Recovery is more granular. | `pg_dump` can restore a single table.     |
+| **Con - Cost**              | 10$ / month                                                     | Uses node capacity and our work time.     |
+| **Con - Setup**             | Needs an instance, network access and credentials.              | Backup job does not exist yet.            |
+| **Con - Maintenance**       | Updates cause a short downtime.                                 | We do all updates and upgrades.           |
+| **Con - Backup & Recovery** | Point-in-time recovery always creates a new instance.           | Data written after the last dump is lost. |
+
+
+
+Considering the current state of the project, the most suitable option out of these two is GKE managed PVC. Mainly because of the cost, usecase of the application, and setup work is already done.
