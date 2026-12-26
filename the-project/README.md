@@ -213,3 +213,9 @@ Test the app.
 
 
 Considering the current state of the project, the most suitable option out of these two is GKE managed PVC. Mainly because of the cost, usecase of the application, and setup work is already done.
+
+## 3.11
+
+See the current CPU and memory.
+
+- `kubectl top pods -n project --containers`

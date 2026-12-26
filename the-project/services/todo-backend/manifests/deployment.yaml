@@ -42,6 +42,13 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: POSTGRES_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 150Mi
+            limits:
+              cpu: 400m
+              memory: 200Mi
           ports:
             - containerPort: 3000
           readinessProbe:
