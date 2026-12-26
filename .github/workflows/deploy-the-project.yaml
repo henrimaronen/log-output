@@ -105,6 +105,11 @@ jobs:
             --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
             --dry-run=client -o yaml > the-project/manifests/base/postgres-secret.yaml
 
+      - name: Remove the database backup from branch deployments
+        if: github.ref_name != 'main'
+        working-directory: the-project/manifests/overlays/gke
+        run: kustomize edit remove resource db-backup.yaml
+
       - name: Set the namespace and the image tags
         working-directory: the-project/manifests/overlays/gke
         run: |

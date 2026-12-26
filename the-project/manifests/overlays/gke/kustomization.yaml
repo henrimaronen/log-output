@@ -6,3 +6,4 @@ resources:
   - route.yaml
   - healthcheck.yaml
   - persistentvolumeclaim.yaml
+  - db-backup.yaml

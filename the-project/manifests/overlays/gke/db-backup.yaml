@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: project
+spec:
+  schedule: "0 3 * * *" # Every 24 hours, at 03:00 UTC.
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.2-alpine
+              envFrom:
+                - configMapRef:
+                    name: postgres-config
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secret
+                      key: POSTGRES_PASSWORD
+                - name: CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE
+                  value: /secrets/key.json
+              command:
+                - /bin/sh
+                - -euc
+                - |
+                  apk add --no-cache postgresql17-client
+                  file="/tmp/todo-$(date -u +%Y-%m-%dT%H%M%SZ).dump"
+                  pg_dump --format=custom --file="$file"
+                  gcloud storage cp "$file" gs://the-project-db-backup/ # The key can only add files. A full object name here also needs read access.
+              volumeMounts:
+                - name: gcs-key
+                  mountPath: /secrets
+                  readOnly: true
+          volumes:
+            - name: gcs-key
+              secret:
+                secretName: db-backup-gcs-key
