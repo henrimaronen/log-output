@@ -219,3 +219,9 @@ Considering the current state of the project, the most suitable option out of th
 See the current CPU and memory.
 
 - `kubectl top pods -n project --containers`
+
+## 3.12
+
+Logs Explorer shows the todo-backend log entry for a new todo.
+
+![Logs Explorer entry for POST /todos from todo-backend with status 302](../assets/ex-3.12-todo-created.jpg)
