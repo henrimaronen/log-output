@@ -1,10 +1,15 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import express, { type Express } from "express";
 import pg from "pg";
 
 // Connection settings come from PGHOST, PGPORT, PGUSER, PGPASSWORD and PGDATABASE.
-const pool = new pg.Pool();
+const pool = new pg.Pool({ connectionTimeoutMillis: 2000 });
 
-export async function initDb(): Promise<void> {
+pool.on("error", (err: Error): void => {
+  console.error("Lost database connection:", err.message);
+});
+
+async function initDb(): Promise<void> {
   await pool.query(
     "CREATE TABLE IF NOT EXISTS pongs (id INT PRIMARY KEY, count INT NOT NULL)",
   );
@@ -13,9 +18,22 @@ export async function initDb(): Promise<void> {
   );
 }
 
+export async function initDbWithRetry(): Promise<void> {
+  while (true) {
+    try {
+      await initDb();
+      return;
+    } catch (err) {
+      console.error("Database init failed, retrying:", err);
+      await sleep(2000);
+    }
+  }
+}
+
 export const app: Express = express();
 
-app.get("/healthz", (_req, res): void => {
+app.get("/healthz", async (_req, res): Promise<void> => {
+  await pool.query("SELECT count FROM pongs WHERE id = 1");
   res.sendStatus(200);
 });
 
