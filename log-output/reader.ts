@@ -28,8 +28,10 @@ app.get("/", async (_req, res): Promise<void> => {
 app.get("/healthz", async (_req, res): Promise<void> => {
   try {
     await access(LOG_FILE);
+    await fetchPings();
     res.sendStatus(200);
-  } catch {
+  } catch (err: unknown) {
+    console.error("Not ready:", err);
     res.sendStatus(503);
   }
 });
@@ -47,7 +49,6 @@ async function fetchPings(): Promise<number> {
   }
 
   const body: unknown = await response.json();
-  console.log(body);
   if (typeof body !== "object" || body === null || !("pings" in body)) {
     const message: string = `ping pong service returned invalid response at ${url}`;
     console.error(message);

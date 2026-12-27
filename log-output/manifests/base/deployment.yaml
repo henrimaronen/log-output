@@ -25,13 +25,13 @@ spec:
 
       containers:
         - name: log-writer
-          image: henronen/log-output:2.8
+          image: henronen/log-output:2.9
           args: ["dist/writer.js"]
           volumeMounts:
             - name: shared-logs
               mountPath: /usr/src/app/files
         - name: log-reader
-          image: henronen/log-output:2.8
+          image: henronen/log-output:2.9
           args: ["dist/reader.js"]
           env:
             - name: PORT
@@ -50,6 +50,7 @@ spec:
               path: /healthz
               port: 8888
             periodSeconds: 5
+            timeoutSeconds: 3
           volumeMounts:
             - name: shared-logs
               mountPath: /usr/src/app/files
