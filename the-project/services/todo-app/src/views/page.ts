@@ -27,6 +27,12 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
       button:hover {
         background-color: #0056b3;
       }
+      button.danger {
+        background-color: #dc3545;
+      }
+      button.danger:hover {
+        background-color: #a71d2a;
+      }
       ul {
         list-style: none;
         padding: 0;
@@ -48,6 +54,9 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
       <form action="${TODOS_FORM_ACTION}" method="post" style="width: 100%; display: flex; gap: 10px;">
         <input name="title" placeholder="Enter a new todo (max 140 characters)" type="text" maxlength="140" />
         <button type="submit">Send</button>
+      </form>
+      <form action="/break" method="post">
+        <button type="submit" class="danger">Break the app</button>
       </form>
     </div>
   <div style="width: 600px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">

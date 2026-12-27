@@ -10,7 +10,24 @@ app.use(requestLogger);
 app.use(express.json());
 app.use(express.urlencoded());
 
+let isHealthy: boolean = true;
+
+app.post("/break", (_req, res): void => {
+  isHealthy = false;
+  console.error("App was broken on purpose");
+  res.sendStatus(204);
+});
+
+app.get("/livez", (_req, res): void => {
+  res.sendStatus(isHealthy ? 200 : 503);
+});
+
 app.get("/healthz", async (_req, res): Promise<void> => {
+  if (!isHealthy) {
+    res.sendStatus(503);
+    return;
+  }
+
   try {
     await checkDbConnection();
     res.sendStatus(200);

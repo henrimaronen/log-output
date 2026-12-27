@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 
-const SKIPPED_PATHS = new Set(["/healthz"]);
+const SKIPPED_PATHS = new Set(["/healthz", "/livez"]);
 
 export const requestLogger = (
   req: Request,
