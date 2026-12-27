@@ -15,7 +15,7 @@ spec:
     spec:
       initContainers:
         - name: migrate
-          image: henronen/todo-backend:1.6
+          image: henronen/todo-backend:1.7
           imagePullPolicy: IfNotPresent
           command: ["npm", "run", "migrate", "--", "up"]
           envFrom:
@@ -29,7 +29,7 @@ spec:
                   key: POSTGRES_PASSWORD
       containers:
         - name: todo-backend
-          image: henronen/todo-backend:1.6
+          image: henronen/todo-backend:1.7
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
@@ -56,4 +56,5 @@ spec:
               path: /healthz
               port: 3000
             periodSeconds: 5
+            timeoutSeconds: 3
             failureThreshold: 2
