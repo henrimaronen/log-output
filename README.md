@@ -51,3 +51,4 @@
 
 - [4.1](https://github.com/henrimaronen/log-output/tree/4.1)
 - [4.2](https://github.com/henrimaronen/log-output/tree/4.2/the-project)
+- [4.3](https://github.com/henrimaronen/log-output/tree/4.3/the-project)
