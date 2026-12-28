@@ -225,3 +225,17 @@ See the current CPU and memory.
 Logs Explorer shows the todo-backend log entry for a new todo.
 
 ![Logs Explorer entry for POST /todos from todo-backend with status 302](../assets/ex-3.12-todo-created.jpg)
+
+## Exercise 4.3
+
+Opens Prometheus on localhost:9090.
+
+- `kubectl port-forward -n monitoring svc/prom-prometheus-server 9090:80`
+
+Shows the number of pods created by StatefulSets.
+
+```promql
+count(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})
+```
+
+At this stage the query above is not going to return any results. This is because the exercice instruction is to filter results by using prometheus as namespace filter.
