@@ -3,6 +3,11 @@ import type { Todo } from "../types/todo.ts";
 const TODOS_FORM_ACTION: string =
   process.env.TODOS_FORM_ACTION ?? "http://localhost:3000/todos";
 
+const renderTodo = ({ id, title, completed }: Todo): string =>
+  completed
+    ? `<li class="completed"><span>${title}</span></li>`
+    : `<li><span>${title}</span><form action="/done/${id}" method="post"><button type="submit">Done</button></form></li>`;
+
 export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
 <html>
   <head>
@@ -53,8 +58,13 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
         min-width: 0;
         overflow-wrap: anywhere;
       }
-      li button {
+      li form {
         flex-shrink: 0;
+      }
+      li.completed {
+        color: #6c757d;
+        border-left-color: #6c757d;
+        text-decoration: line-through;
       }
     </style>
   </head>
@@ -73,7 +83,7 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
   <div style="width: 600px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
   <h3>Todos</h3>
       <ul style="width: 100%;">
-        ${todos.map((todo: Todo): string => `<li><span>${todo.title}</span><button type="button">Done</button></li>`).join("")}
+        ${todos.map(renderTodo).join("")}
       </ul>
     </div>
   </body>

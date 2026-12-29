@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { hostname } from "node:os";
-import { breakBackend, getTodos } from "../clients/todo-backend.client.ts";
+import {
+  breakBackend,
+  completeTodo,
+  getTodos,
+} from "../clients/todo-backend.client.ts";
 import { fetchImage } from "../lib/image-cache.ts";
 import type { Todo } from "../types/todo.ts";
 import { renderPage } from "../views/page.ts";
@@ -32,6 +36,16 @@ pagesRouter.post("/break", async (_req, res): Promise<void> => {
   } catch (error) {
     console.error("Failed to break the app:", error);
     res.status(502).send("Could not break the app");
+  }
+});
+
+pagesRouter.post("/done/:id", async (req, res): Promise<void> => {
+  try {
+    await completeTodo(req.params.id);
+    res.redirect(303, "/");
+  } catch (error) {
+    console.error("Failed to complete todo:", error);
+    res.status(502).send("Could not complete todo");
   }
 });
 

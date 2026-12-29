@@ -15,6 +15,18 @@ export const getTodos = async (): Promise<Todo[]> => {
   return (await response.json()) as Todo[];
 };
 
+export const completeTodo = async (id: string): Promise<void> => {
+  const url: string = `${TODO_BACKEND_URL}/todos/${encodeURIComponent(id)}`;
+  const response: Response = await fetch(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ completed: true }),
+  });
+  if (!response.ok) {
+    throw new Error(`Todo update failed with status ${response.status}`);
+  }
+};
+
 export const breakBackend = async (): Promise<void> => {
   const url: string = `${TODO_BACKEND_URL}/break`;
   const response: Response = await fetch(url, { method: "POST" });

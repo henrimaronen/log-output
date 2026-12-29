@@ -17,3 +17,14 @@ export const fetchAll = async (): Promise<Todo[]> => {
   );
   return rows;
 };
+
+export const updateCompleted = async (
+  id: string,
+  completed: boolean,
+): Promise<Todo | undefined> => {
+  const { rows } = await pool.query<Todo>(
+    `UPDATE todos SET completed = $2 WHERE id = $1 RETURNING ${TODO_COLUMNS}`,
+    [id, completed],
+  );
+  return rows[0];
+};
