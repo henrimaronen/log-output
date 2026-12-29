@@ -13,7 +13,7 @@ export const create = async (title: string): Promise<Todo> => {
 
 export const fetchAll = async (): Promise<Todo[]> => {
   const { rows } = await pool.query<Todo>(
-    `SELECT ${TODO_COLUMNS} FROM todos ORDER BY id`,
+    `SELECT ${TODO_COLUMNS} FROM todos ORDER BY todos.id`,
   );
   return rows;
 };
