@@ -27,3 +27,27 @@ Build the docker image for both platforms.
 
 View the external IP of the load balancer service.
 - `kubectl get svc ping-pong-svc -n exercises --watch`
+
+## 4.4
+
+An AnalysisTemplate measures the CPU usage of the `exercises` namespace for 5 minutes, and the update is reverted if the usage is 0.05 cores or more.
+
+Install Argo Rollouts to the cluster.
+- `kubectl create namespace argo-rollouts`
+- `kubectl apply --server-side -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/install.yaml`
+
+Apply the manifests.
+- `make apply-k3d`
+
+If the cluster still has the old ping-pong Deployment, delete it when the Rollout is available.
+- `kubectl delete deployment ping-pong -n exercises`
+
+Show the status of the Rollout and the analysis runs.
+- `kubectl get rollout,analysisrun -n exercises`
+
+Query that the analysis uses:
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="exercises", container!=""}[5m]))
+```
+
