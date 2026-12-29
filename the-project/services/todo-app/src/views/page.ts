@@ -21,7 +21,7 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
         color: #fff;
         background-color: #007bff;
         border: none;
-        border-radius: 4px;
+        border-radius: 999px;
         cursor: pointer;
       }
       button:hover {
@@ -39,11 +39,22 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
         margin: 0;
       }
       li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
         padding: 10px 12px;
         margin-bottom: 8px;
         background-color: #f5f5f5;
         border-left: 4px solid #007bff;
         border-radius: 4px;
+      }
+      li span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      li button {
+        flex-shrink: 0;
       }
     </style>
   </head>
@@ -62,7 +73,7 @@ export const renderPage = (todos: Todo[]): string => /* html */ `<!DOCTYPE html>
   <div style="width: 600px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
   <h3>Todos</h3>
       <ul style="width: 100%;">
-        ${todos.map((todo: Todo): string => `<li>${todo.title}</li>`).join("")}
+        ${todos.map((todo: Todo): string => `<li><span>${todo.title}</span><button type="button">Done</button></li>`).join("")}
       </ul>
     </div>
   </body>
