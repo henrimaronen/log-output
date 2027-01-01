@@ -107,10 +107,30 @@ jobs:
             --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
             --dry-run=client -o yaml > the-project/manifests/base/postgres-secret.yaml
 
+      - name: Create the Slack webhook secret
+        if: github.ref_name == 'main'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          : "${SLACK_WEBHOOK_URL:?Set the SLACK_WEBHOOK_URL repository secret}"
+          kubectl create secret generic broadcaster-secret \
+            --namespace "$NAMESPACE" \
+            --from-literal=SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
       - name: Remove the database backup from branch deployments
         if: github.ref_name != 'main'
         working-directory: the-project/manifests/overlays/gke
         run: kustomize edit remove resource db-backup.yaml
+
+
+      - name: Disconnect branch deployments from NATS and Slack
+        if: github.ref_name != 'main'
+        working-directory: the-project/manifests/overlays/gke
+        run: |
+          kustomize edit set replicas broadcaster=0
+          kustomize edit add patch --kind ConfigMap --name todo-backend-config \
+            --patch '[{"op": "remove", "path": "/data/NATS_URL"}]'
 
       - name: Set the namespace and the image tags
         working-directory: the-project/manifests/overlays/gke
