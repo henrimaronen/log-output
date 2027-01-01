@@ -10,7 +10,7 @@ console.log(`Connected to ${nc.getServer()}`);
 
 startHealthServer(nc, PORT);
 
-const subscription = nc.subscribe("todos.*");
+const subscription = nc.subscribe("todos.*", { queue: "broadcaster" });
 
 for await (const message of subscription) {
   const text: string = `[${message.subject}] ${message.string()}`;

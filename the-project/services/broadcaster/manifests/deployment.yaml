@@ -4,7 +4,7 @@ metadata:
   name: broadcaster
   namespace: project
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: broadcaster
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: broadcaster
-          image: henronen/broadcaster:1.0
+          image: henronen/broadcaster:1.1
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
