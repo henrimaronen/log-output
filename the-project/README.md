@@ -239,3 +239,24 @@ count(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})
 ```
 
 At this stage the query above is not going to return any results. This is because the exercice instruction is to filter results by using prometheus as namespace filter.
+
+## Exercise 4.6
+
+
+Install NATS.
+
+- `helm repo add nats https://nats-io.github.io/k8s/helm/charts/`
+- `helm install my-nats nats/nats -n nats --create-namespace`
+
+Create the Slack webhook Secret from a `.env` file. Each `KEY=value` line becomes one key.
+
+- `kubectl create secret generic broadcaster-secret -n project --from-env-file=the-project/services/broadcaster/.env`
+
+Listen for messages, then send a test message from a second terminal. The broadcaster also sends the test message to Slack.
+
+- `kubectl exec -it -n nats deploy/my-nats-box -- nats sub "todos.*"`
+- `kubectl exec -n nats deploy/my-nats-box -- nats pub todos.created "hello"`
+
+Show which replica handled each message. `--prefix` adds the pod name to each line.
+
+- `kubectl logs -n project -l app=broadcaster --prefix`
