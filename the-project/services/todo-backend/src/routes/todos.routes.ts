@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { publishTodo } from "../messaging/nats.ts";
 import * as todoRepository from "../repositories/todo.repository.ts";
 import type { Todo } from "../types/todo.ts";
 
@@ -25,7 +26,8 @@ todosRouter.post("/todos", async (req, res): Promise<void> => {
     return;
   }
 
-  await todoRepository.create(title);
+  const todo: Todo = await todoRepository.create(title);
+  publishTodo("created", todo);
   res.redirect(TODO_APP_URL);
 });
 
@@ -56,5 +58,6 @@ todosRouter.put("/todos/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  publishTodo("updated", todo);
   res.json(todo);
 });
