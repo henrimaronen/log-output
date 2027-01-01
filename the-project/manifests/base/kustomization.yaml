@@ -9,4 +9,5 @@ resources:
   - random-todo-cronjob.yaml
   - ../../services/todo-app/manifests
   - ../../services/todo-backend/manifests
+  - ../../services/broadcaster/manifests
   - ../../scripts

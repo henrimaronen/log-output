@@ -37,6 +37,8 @@ jobs:
             context: the-project/services/todo-app
           - image: todo-backend
             context: the-project/services/todo-backend
+          - image: broadcaster
+            context: the-project/services/broadcaster
     steps:
       - uses: actions/checkout@v7
 
@@ -116,7 +118,8 @@ jobs:
           kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image \
             "henronen/the-project=$IMAGE_PREFIX/the-project:$GITHUB_SHA" \
-            "henronen/todo-backend=$IMAGE_PREFIX/todo-backend:$GITHUB_SHA"
+            "henronen/todo-backend=$IMAGE_PREFIX/todo-backend:$GITHUB_SHA" \
+            "henronen/broadcaster=$IMAGE_PREFIX/broadcaster:$GITHUB_SHA"
 
       - name: Apply the manifests
         run: kubectl apply -k the-project/manifests/overlays/gke
@@ -125,3 +128,4 @@ jobs:
         run: |
           kubectl rollout status deployment/the-project -n "$NAMESPACE" --timeout=5m
           kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=5m
+          kubectl rollout status deployment/broadcaster -n "$NAMESPACE" --timeout=5m
