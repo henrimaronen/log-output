@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: log-output
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/henrimaronen/log-output.git
+    targetRevision: main
+    path: log-output/manifests/overlays/k3d
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: exercises
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true

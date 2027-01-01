@@ -7,6 +7,7 @@ on:
       - "log-output/**"
       - "!log-output/**/*.md"
       - "!log-output/Makefile"
+      - "!log-output/argocd/**"
       - "!log-output/manifests/**" # Argo CD syncs manifest changes without a new image
       - ".github/workflows/deploy-log-output.yaml"
   workflow_dispatch:
