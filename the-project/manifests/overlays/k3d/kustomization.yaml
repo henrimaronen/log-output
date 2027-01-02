@@ -1,15 +1,22 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../../base
-  - ingress.yaml
-  - persistentvolume.yaml
-  - persistentvolumeclaim.yaml
+- ../../base
+- ingress.yaml
+- persistentvolume.yaml
+- persistentvolumeclaim.yaml
 patches:
-  - target:
-      kind: StatefulSet
-      name: postgres
-    patch: |-
-      - op: add
-        path: /spec/volumeClaimTemplates/0/spec/storageClassName
-        value: local-path
+- patch: |-
+    - op: add
+      path: /spec/volumeClaimTemplates/0/spec/storageClassName
+      value: local-path
+  target:
+    kind: StatefulSet
+    name: postgres
+images:
+- name: henronen/broadcaster
+  newTag: baf77c563bd3d8fb9fe52263eb346eb13fd7a238
+- name: henronen/the-project
+  newTag: baf77c563bd3d8fb9fe52263eb346eb13fd7a238
+- name: henronen/todo-backend
+  newTag: baf77c563bd3d8fb9fe52263eb346eb13fd7a238
