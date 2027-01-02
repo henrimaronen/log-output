@@ -18,4 +18,4 @@ patches:
     name: log-output
 images:
 - name: henronen/log-output
-  newTag: 7ee637502c8f9a7ed661225921d362a34c337de0
+  newTag: ce9e8764e0c9006ea2287e6d1352723feaad57ed
