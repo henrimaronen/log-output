@@ -7,7 +7,6 @@ const TODO_APP_URL: string = process.env.TODO_APP_URL ?? "http://localhost:9000"
 
 export const MAX_TITLE_LENGTH: number = 140;
 
-// 18 digits always fit in the BIGINT id column.
 const TODO_ID_PATTERN: RegExp = /^[1-9]\d{0,17}$/;
 
 export const todosRouter: Router = Router();
