@@ -15,8 +15,8 @@ patches:
     name: postgres
 images:
 - name: henronen/broadcaster
-  newTag: baf77c563bd3d8fb9fe52263eb346eb13fd7a238
+  newTag: e3d3be67a2ef75aaba9d8fd108b383e5ce366dc3
 - name: henronen/the-project
-  newTag: baf77c563bd3d8fb9fe52263eb346eb13fd7a238
+  newTag: e3d3be67a2ef75aaba9d8fd108b383e5ce366dc3
 - name: henronen/todo-backend
-  newTag: baf77c563bd3d8fb9fe52263eb346eb13fd7a238
+  newTag: e3d3be67a2ef75aaba9d8fd108b383e5ce366dc3
