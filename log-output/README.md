@@ -122,3 +122,28 @@ Test both apps
 
 - `curl http://<ADDRESS>/`
 - `curl http://<ADDRESS>/pingpong`
+
+## 4.7
+
+Create new namespace for ARGO CD. Install Argo CD. `--server-side` is necessary because the ApplicationSet CRD is too large for a normal apply.
+
+- `kubectl create namespace argocd`
+- `kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml`
+
+Get the default password for the admin user. Makes temporary tunnel from my Mac to one Argo CD pod.
+
+- `kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d`
+- `kubectl port-forward svc/argocd-server -n argocd 8443:443`
+
+Add the Docker Hub credentials to GitHub. The workflow uses them to push the image.
+
+- `gh secret set DOCKERHUB_USERNAME`
+- `gh secret set DOCKERHUB_TOKEN`
+
+Create the Argo CD Application. After this, Argo CD deploys each change on `main` automatically.
+
+- `kubectl apply -f log-output/argocd/application.yaml`
+
+Check that the application is `Synced` and `Healthy`.
+
+- `kubectl get application log-output -n argocd`
