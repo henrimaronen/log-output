@@ -2,34 +2,29 @@ name: Deploy the-project
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     paths:
-      - "the-project/**"
-      - "!the-project/**/*.md"
+      - "the-project/services/**"
+      - "!the-project/services/**/*.md"
+      - "!the-project/services/*/manifests/**"
       - ".github/workflows/deploy-the-project.yaml"
   workflow_dispatch:
 
 concurrency:
-  group: deploy-the-project-${{ github.ref }}
+  group: deploy-the-project
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: flowing-sign-517218-v2
-  SERVICE_ACCOUNT: github-actions-sa@flowing-sign-517218-v2.iam.gserviceaccount.com
-  GKE_CLUSTER: dwk-cluster
-  GKE_LOCATION: europe-north1-b
-  REGISTRY: europe-north1-docker.pkg.dev
-  IMAGE_PREFIX: europe-north1-docker.pkg.dev/flowing-sign-517218-v2/dwk
+  REGISTRY_USER: henronen
 
 jobs:
   build:
     name: Build ${{ matrix.image }}
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    environment: GKE_PROJECT
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
     strategy:
       matrix:
         include:
@@ -42,110 +37,51 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - id: auth
-        uses: google-github-actions/auth@v3
-        with:
-          project_id: ${{ env.PROJECT_ID }}
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ env.SERVICE_ACCOUNT }}
-          token_format: access_token # Docker login needs this token
-
       - uses: docker/login-action@v4
         with:
-          registry: ${{ env.REGISTRY }}
-          username: oauth2accesstoken
-          password: ${{ steps.auth.outputs.access_token }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-qemu-action@v4
 
       - uses: docker/setup-buildx-action@v4
 
       - uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ github.sha }}
+          tags: ${{ env.REGISTRY_USER }}/${{ matrix.image }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
 
-  deploy:
-    name: Deploy to GKE
+  update-tags:
+    name: Update the image tags
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
-      contents: read
-      id-token: write
-    env:
-      NAMESPACE: ${{ github.ref_name == 'main' && 'project' || format('project-{0}', github.ref_name) }}
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
-      - uses: google-github-actions/auth@v3
-        with:
-          project_id: ${{ env.PROJECT_ID }}
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ env.SERVICE_ACCOUNT }}
-
-      - uses: google-github-actions/get-gke-credentials@v3
-        with:
-          cluster_name: ${{ env.GKE_CLUSTER }}
-          location: ${{ env.GKE_LOCATION }}
-
-      - name: Create the namespace if it does not exist
+      - name: Set the image tags in the k3d overlay
+        working-directory: the-project/manifests/overlays/k3d
         run: |
-          if [ -z "$(kubectl get namespace "$NAMESPACE" --ignore-not-found -o name)" ]; then
-            kubectl create namespace "$NAMESPACE"
-          fi
-
-      - name: Create the Postgres secret
-        env:
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-        run: |
-          : "${POSTGRES_PASSWORD:?Set the POSTGRES_PASSWORD repository secret}"
-          kubectl create secret generic postgres-secret \
-            --namespace "$NAMESPACE" \
-            --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
-            --dry-run=client -o yaml | kubectl apply -f -
-
-      - name: Create the Slack webhook secret
-        if: github.ref_name == 'main'
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: |
-          : "${SLACK_WEBHOOK_URL:?Set the SLACK_WEBHOOK_URL repository secret}"
-          kubectl create secret generic broadcaster-secret \
-            --namespace "$NAMESPACE" \
-            --from-literal=SLACK_WEBHOOK_URL="$SLACK_WEBHOOK_URL" \
-            --dry-run=client -o yaml | kubectl apply -f -
-
-      - name: Remove the database backup from branch deployments
-        if: github.ref_name != 'main'
-        working-directory: the-project/manifests/overlays/gke
-        run: kustomize edit remove resource db-backup.yaml
-
-
-      - name: Disconnect branch deployments from NATS and Slack
-        if: github.ref_name != 'main'
-        working-directory: the-project/manifests/overlays/gke
-        run: |
-          kustomize edit set replicas broadcaster=0
-          kustomize edit add patch --kind ConfigMap --name todo-backend-config \
-            --patch '[{"op": "remove", "path": "/data/NATS_URL"}]'
-
-      - name: Set the namespace and the image tags
-        working-directory: the-project/manifests/overlays/gke
-        run: |
-          kustomize edit set namespace "$NAMESPACE"
           kustomize edit set image \
-            "henronen/the-project=$IMAGE_PREFIX/the-project:$GITHUB_SHA" \
-            "henronen/todo-backend=$IMAGE_PREFIX/todo-backend:$GITHUB_SHA" \
-            "henronen/broadcaster=$IMAGE_PREFIX/broadcaster:$GITHUB_SHA"
+            "$REGISTRY_USER/the-project:$GITHUB_SHA" \
+            "$REGISTRY_USER/todo-backend:$GITHUB_SHA" \
+            "$REGISTRY_USER/broadcaster:$GITHUB_SHA"
 
-      - name: Apply the manifests
-        run: kubectl apply -k the-project/manifests/overlays/gke
-
-      - name: Wait for the rollout
+      - name: Commit the image tags
         run: |
-          kubectl rollout status deployment/the-project -n "$NAMESPACE" --timeout=5m
-          kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=5m
-          kubectl rollout status deployment/broadcaster -n "$NAMESPACE" --timeout=5m
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add the-project/manifests/overlays/k3d/kustomization.yaml
+          if git diff --cached --quiet; then
+            echo "The image tags did not change"
+            exit 0
+          fi
+          git commit -m "ci(the-project): deploy images $GITHUB_SHA"
+          git pull --rebase origin main
+          git push origin HEAD:main
