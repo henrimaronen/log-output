@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: project
 resources:
   - postgres-configmap.yaml
-  - postgres-secret.yaml
   - postgres-service.yaml
   - postgres-statefulset.yaml
   - random-todo-cronjob.yaml
